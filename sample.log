@@ -1,0 +1,9 @@
+2026-11-24 10:00:01 INFO Server started on port 8080
+2026-11-24 10:00:05 INFO User alice logged in
+2026-11-24 10:01:12 WARN Disk usage at 85%
+2026-11-24 10:02:30 ERROR Database connection failed
+2026-11-24 10:02:31 INFO Retrying database connection
+2026-11-24 10:02:35 ERROR Database connection failed
+2026-11-24 10:03:00 INFO Database connected
+2026-11-24 10:04:00 INFO Recovered from ERROR state
+this line is garbage
