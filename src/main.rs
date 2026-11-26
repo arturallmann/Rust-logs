@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs;
 
 #[derive(Debug)]
@@ -12,6 +13,12 @@ struct LogEntry {
     timestamp: String,
     level: Level,
     message: String,
+}
+
+#[derive(Debug)]
+struct ErrorStats {
+    count: u32,
+    first_line: usize,
 }
 
 #[derive(Debug)]
@@ -67,6 +74,7 @@ fn main() {
     let mut warnings = 0;
     let mut info = 0;
     let mut skipped = 0;
+    let mut error_counts: HashMap<String, ErrorStats> = HashMap::new();
 
     for (index, line) in contents.lines().enumerate() {
         total += 1;
@@ -75,7 +83,14 @@ fn main() {
             Ok(entry) => {
                 println!("{} {:?} {}", entry.timestamp, entry.level, entry.message);
                 match entry.level {
-                    Level::Error => errors += 1,
+                    Level::Error => {
+                        errors += 1;
+                        let stats = error_counts.entry(entry.message).or_insert(ErrorStats {
+                            count: 0,
+                            first_line: index + 1,
+                        });
+                        stats.count += 1;
+                    }
                     Level::Warn => warnings += 1,
                     Level::Info => info += 1,
                 }
@@ -88,9 +103,20 @@ fn main() {
         }
     }
 
+    let mut sorted: Vec<(&String, &ErrorStats)> = error_counts.iter().collect();
+    sorted.sort_by(|a, b| {
+        b.1.count
+            .cmp(&a.1.count)
+            .then(a.1.first_line.cmp(&b.1.first_line))
+    });
+
     println!("Total lines: {total}");
     println!("Errors: {errors}");
     println!("Warnings: {warnings}");
     println!("Info: {info}");
     println!("Skipped: {skipped}");
+    println!("Most common errors:");
+    for item in sorted.iter().take(3) {
+        println!("{}x {}", item.1.count, item.0);
+    }
 }
