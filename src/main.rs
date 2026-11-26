@@ -20,6 +20,15 @@ enum ParseError {
     UnknownLevel(String),
 }
 
+impl std::fmt::Display for ParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            ParseError::MissingField => write!(f, "missing field"),
+            ParseError::UnknownLevel(level) => write!(f, "unknown log level \"{level}\""),
+        }
+    }
+}
+
 fn parse_level(text: &str) -> Result<Level, ParseError> {
     match text {
         "INFO" => Ok(Level::Info),
@@ -45,7 +54,6 @@ fn parse_line(line: &str) -> Result<LogEntry, ParseError> {
 }
 
 fn main() {
-    // let contents = fs::read_to_string("sample.log").expect("could not read sample.log");
     let contents = match fs::read_to_string("sample.log") {
         Ok(text) => text,
         Err(error) => {
@@ -74,7 +82,7 @@ fn main() {
             }
             Err(error) => {
                 let line_number = index + 1;
-                eprintln!("Line {}: {:?}", line_number, error);
+                eprintln!("Line {line_number}: {error}");
                 skipped += 1;
             }
         }
