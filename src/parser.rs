@@ -1,0 +1,86 @@
+use clap::ValueEnum;
+
+#[derive(Debug, Clone, Copy, PartialEq, ValueEnum)]
+pub enum Level {
+    Info,
+    Warn,
+    Error,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LogEntry {
+    pub timestamp: String,
+    pub level: Level,
+    pub message: String,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum ParseError {
+    MissingField,
+    UnknownLevel(String),
+}
+
+impl std::fmt::Display for ParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            ParseError::MissingField => write!(f, "missing field"),
+            ParseError::UnknownLevel(level) => write!(f, "unknown log level \"{level}\""),
+        }
+    }
+}
+
+fn parse_level(text: &str) -> Result<Level, ParseError> {
+    match text {
+        "INFO" => Ok(Level::Info),
+        "WARN" => Ok(Level::Warn),
+        "ERROR" => Ok(Level::Error),
+        _ => Err(ParseError::UnknownLevel(text.to_string())),
+    }
+}
+
+pub fn parse_line(line: &str) -> Result<LogEntry, ParseError> {
+    let mut parts = line.splitn(4, " "); // date, time, level, message
+    let date = parts.next().ok_or(ParseError::MissingField)?;
+    let time = parts.next().ok_or(ParseError::MissingField)?;
+    let level = parts.next().ok_or(ParseError::MissingField)?;
+    let message = parts.next().ok_or(ParseError::MissingField)?;
+    let timestamp = format!("{date} {time}");
+
+    Ok(LogEntry {
+        timestamp,
+        level: parse_level(level)?,
+        message: message.to_string(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_a_valid_line() {
+        let entry = parse_line("2026-11-24 10:00:00 INFO Server started").unwrap();
+        assert_eq!(entry.timestamp, "2026-11-24 10:00:00");
+        assert_eq!(entry.level, Level::Info);
+        assert_eq!(entry.message, "Server started");
+    }
+
+    #[test]
+    fn message_keeps_spaces() {
+        let entry = parse_line("2026-11-24 11:00:00 ERROR Database connection failed").unwrap();
+        assert_eq!(entry.message, "Database connection failed");
+    }
+
+    #[test]
+    fn unknown_level() {
+        assert_eq!(
+            parse_line("2026-11-24 10:00:00 DEBUG hello"),
+            Err(ParseError::UnknownLevel("DEBUG".to_string()))
+        );
+    }
+
+    #[test]
+    fn missing_field() {
+        assert_eq!(parse_line(""), Err(ParseError::MissingField))
+    }
+}
