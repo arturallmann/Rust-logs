@@ -1,7 +1,8 @@
+use clap::{Parser, ValueEnum};
 use std::collections::HashMap;
 use std::fs;
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy, PartialEq, ValueEnum)]
 enum Level {
     Info,
     Warn,
@@ -25,6 +26,22 @@ struct ErrorStats {
 enum ParseError {
     MissingField,
     UnknownLevel(String),
+}
+
+/// Analyze a log file and summarise its errors
+#[derive(Parser)]
+#[command(version, about)]
+struct Args {
+    /// Path to the log file
+    file: String,
+
+    /// Only print entries with this level
+    #[arg(short, long)]
+    level: Option<Level>,
+
+    /// How many of the most common errors to show
+    #[arg(short, long, default_value_t = 3)]
+    top: usize,
 }
 
 impl std::fmt::Display for ParseError {
@@ -61,10 +78,12 @@ fn parse_line(line: &str) -> Result<LogEntry, ParseError> {
 }
 
 fn main() {
-    let contents = match fs::read_to_string("sample.log") {
+    let args = Args::parse();
+    let path = &args.file;
+    let contents = match fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) => {
-            eprintln!("Could not read logs: {error}");
+            eprintln!("Could not read logs {path}: {error}");
             std::process::exit(1);
         }
     };
@@ -81,7 +100,13 @@ fn main() {
 
         match parse_line(line) {
             Ok(entry) => {
-                println!("{} {:?} {}", entry.timestamp, entry.level, entry.message);
+                let show = match args.level {
+                    Some(level) => level == entry.level,
+                    None => true,
+                };
+                if show {
+                    println!("{} {:?} {}", entry.timestamp, entry.level, entry.message);
+                }
                 match entry.level {
                     Level::Error => {
                         errors += 1;
@@ -116,7 +141,7 @@ fn main() {
     println!("Info: {info}");
     println!("Skipped: {skipped}");
     println!("Most common errors:");
-    for item in sorted.iter().take(3) {
+    for item in sorted.iter().take(args.top) {
         println!("{}x {}", item.1.count, item.0);
     }
 }
