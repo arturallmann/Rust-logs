@@ -1,8 +1,6 @@
-mod analysis;
-mod parser;
-use analysis::analyze;
 use clap::Parser;
-use parser::Level;
+use log_analyzer::analysis::analyze;
+use log_analyzer::parser::Level;
 use std::fs;
 
 /// Analyze a log file and summarise its errors
