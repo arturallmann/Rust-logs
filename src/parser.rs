@@ -1,13 +1,13 @@
 use clap::ValueEnum;
-
-#[derive(Debug, Clone, Copy, PartialEq, ValueEnum)]
+use serde::Serialize;
+#[derive(Debug, Clone, Copy, PartialEq, ValueEnum, Serialize)]
 pub enum Level {
     Info,
     Warn,
     Error,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Serialize)]
 pub struct LogEntry {
     pub timestamp: String,
     pub level: Level,
