@@ -1,6 +1,6 @@
 import './analyze.css'
 import type { Summary, Level } from './types.ts'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 type LevelFilter = Level | 'All'
 
@@ -15,7 +15,7 @@ function Analyze() {
 
   const levels: LevelFilter[] = ['All', 'Info', 'Warn', 'Error']
 
-  async function analyzeFile(file: File) {
+  async function analyzeFile(file: File, top: string) {
     const text = await file.text()
     setLoading(true)
     setShowError(false)
@@ -37,11 +37,6 @@ function Analyze() {
     }
   }
 
-  useEffect(() => {
-    if (!file) return
-    analyzeFile(file)
-  }, [top, file])
-
   const visibleEntries = (data?.entries ?? []).filter((entry) => {
     if (entry.level !== level && level !== 'All') return
     return (
@@ -59,7 +54,12 @@ function Analyze() {
           <input
             type="file"
             accept=".log,.txt"
-            onChange={(e) => setFile(e.target.files?.[0])}
+            onChange={(e) => {
+              const picked = e.target.files?.[0]
+              if (!picked) return
+              setFile(picked)
+              analyzeFile(picked, top)
+            }}
           />
           <span>Choose a log file</span>
         </label>
@@ -87,7 +87,10 @@ function Analyze() {
                   Top
                   <select
                     defaultValue={top}
-                    onChange={(e) => setTop(e.target.value)}
+                    onChange={(e) => {
+                      setTop(e.target.value)
+                      if (file) analyzeFile(file, e.target.value)
+                    }}
                   >
                     <option value={3}>3</option>
                     <option value={5}>5</option>
