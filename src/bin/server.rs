@@ -1,9 +1,11 @@
 use axum::{
     Json, Router,
     extract::Query,
+    http::{HeaderValue, Method},
     routing::{get, post},
 };
 use log_analyzer::analysis::{Summary, analyze};
+use tower_http::cors::CorsLayer;
 
 use serde::Deserialize;
 
@@ -24,9 +26,14 @@ async fn analyze_logs(Query(options): Query<Options>, body: String) -> Json<Summ
 
 #[tokio::main]
 async fn main() {
+    let cors = CorsLayer::new()
+        .allow_origin(HeaderValue::from_static("http://localhost:5173"))
+        .allow_methods([Method::GET, Method::POST]);
+
     let app = Router::new()
         .route("/health", get(health))
-        .route("/analyze", post(analyze_logs));
+        .route("/analyze", post(analyze_logs))
+        .layer(cors);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
         .await
