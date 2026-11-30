@@ -26,8 +26,21 @@ async fn analyze_logs(Query(options): Query<Options>, body: String) -> Json<Summ
 
 #[tokio::main]
 async fn main() {
+    let port: u16 = std::env::var("PORT")
+        .ok()
+        .and_then(|text| text.parse().ok())
+        .unwrap_or(3000);
+
+    let allowed_origin: String = std::env::var("ALLOWED_ORIGIN")
+        .ok()
+        .unwrap_or("http://localhost:5173".to_string());
+
+    let origin: HeaderValue = allowed_origin
+        .parse()
+        .expect("ALLOWED_ORIGIN is a valid header value");
+
     let cors = CorsLayer::new()
-        .allow_origin(HeaderValue::from_static("http://localhost:5173"))
+        .allow_origin(origin)
         .allow_methods([Method::GET, Method::POST]);
 
     let app = Router::new()
@@ -35,7 +48,7 @@ async fn main() {
         .route("/analyze", post(analyze_logs))
         .layer(cors);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+    let listener = tokio::net::TcpListener::bind(format!("127.0.0.1:{port}"))
         .await
         .expect("port 3000 is free");
     println!("Listening on http://127.0.0.1:3000");
