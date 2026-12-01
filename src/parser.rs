@@ -80,6 +80,25 @@ mod tests {
     }
 
     #[test]
+    fn can_read_lowercase() {
+        let entry = parse_line("2026-11-24 11:00:00 error Database connection failed", 2).unwrap();
+        assert_eq!(entry.level, Level::Error);
+    }
+
+    #[test]
+    fn can_read_debug() {
+        let entry = parse_line("2026-11-24 11:00:00 DEBUG Database connection failed", 2).unwrap();
+        assert_eq!(entry.level, Level::Debug);
+    }
+
+    #[test]
+    fn can_read_braces() {
+        let entry =
+            parse_line("2026-11-24 11:00:00 [ERROR] Database connection failed", 2).unwrap();
+        assert_eq!(entry.level, Level::Error);
+    }
+
+    #[test]
     fn unknown_level() {
         assert_eq!(
             parse_line("2026-11-24 10:00:00 TRACE hello", 3),
