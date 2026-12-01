@@ -12,5 +12,6 @@ short line
 2026-11-24 10:06:00 ERROR Database connection failed
 2026-11-24 10:07:00 WARN Disk usage at 95%
 2026-11-24 10:08:00 ERROR Database blew up
-2026-11-24 10:08:00 ERROR Database blew up
-2026-11-24 10:09:00 ERROR Disk full
+2026-11-24 10:08:00 [ERROR] Database blew up
+2026-11-24 10:09:00 error Disk full
+2026-11-24 10:10:00 DEBUG test debug

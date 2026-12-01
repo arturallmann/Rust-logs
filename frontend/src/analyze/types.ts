@@ -1,4 +1,4 @@
-export type Level = 'Info' | 'Warn' | 'Error'
+export type Level = 'Info' | 'Warn' | 'Error' | 'Debug'
 export type LogEntry = {
   line_number: number
   timestamp: string
@@ -13,6 +13,7 @@ export type Summary = {
   errors: number
   warnings: number
   info: number
+  debug: number
   entries: LogEntry[]
   bad_lines: BadLine[]
   top_errors: ErrorCount[]

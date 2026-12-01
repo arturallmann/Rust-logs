@@ -48,6 +48,7 @@ fn main() {
         println!("Errors: {}", summary.errors);
         println!("Warnings: {}", summary.warnings);
         println!("Info: {}", summary.info);
+        println!("Debug: {}", summary.debug);
         println!("Skipped: {}", summary.bad_lines.len());
         for entry in summary.entries {
             println!("{} {:?} {}", entry.timestamp, entry.level, entry.message);

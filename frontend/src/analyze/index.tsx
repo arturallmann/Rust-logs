@@ -13,7 +13,7 @@ function Analyze() {
   const [level, setLevel] = useState<LevelFilter>('All')
   const [search, setSearch] = useState('')
 
-  const levels: LevelFilter[] = ['All', 'Info', 'Warn', 'Error']
+  const levels: LevelFilter[] = ['All', 'Info', 'Warn', 'Error', 'Debug']
 
   async function analyzeFile(file: File, top: string) {
     const text = await file.text()
@@ -80,6 +80,7 @@ function Analyze() {
             <Stat label="Errors" value={data.errors} tone="error" />
             <Stat label="Warnings" value={data.warnings} tone="warn" />
             <Stat label="Info" value={data.info} tone="info" />
+            <Stat label="debug" value={data.debug} tone="info" />
             <Stat label="Skipped" value={data.bad_lines.length} />
           </section>
 

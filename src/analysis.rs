@@ -8,6 +8,7 @@ pub struct Summary {
     pub errors: u32,
     pub warnings: u32,
     pub info: u32,
+    pub debug: u32,
     pub entries: Vec<LogEntry>,
     pub bad_lines: Vec<BadLine>,
     pub top_errors: Vec<ErrorCount>,
@@ -38,6 +39,7 @@ pub fn analyze(contents: &str, top: usize) -> Summary {
         errors: 0,
         warnings: 0,
         info: 0,
+        debug: 0,
         entries: Vec::new(),
         bad_lines: Vec::new(),
         top_errors: Vec::new(),
@@ -59,6 +61,7 @@ pub fn analyze(contents: &str, top: usize) -> Summary {
                     }
                     Level::Warn => summary.warnings += 1,
                     Level::Info => summary.info += 1,
+                    Level::Debug => summary.debug += 1,
                 }
                 summary.entries.push(entry);
             }

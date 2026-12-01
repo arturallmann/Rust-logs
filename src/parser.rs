@@ -5,6 +5,7 @@ pub enum Level {
     Info,
     Warn,
     Error,
+    Debug,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -35,6 +36,7 @@ fn parse_level(text: &str) -> Result<Level, ParseError> {
         "INFO" => Ok(Level::Info),
         "WARN" => Ok(Level::Warn),
         "ERROR" => Ok(Level::Error),
+        "DEBUG" => Ok(Level::Debug),
         _ => Err(ParseError::UnknownLevel(text.to_string())),
     }
 }
@@ -50,7 +52,11 @@ pub fn parse_line(line: &str, line_number: usize) -> Result<LogEntry, ParseError
     Ok(LogEntry {
         line_number,
         timestamp,
-        level: parse_level(level)?,
+        level: parse_level(
+            &level
+                .trim_matches(['[', ']', '{', '}', '(', ')'])
+                .to_uppercase(),
+        )?,
         message: message.to_string(),
     })
 }
@@ -76,8 +82,8 @@ mod tests {
     #[test]
     fn unknown_level() {
         assert_eq!(
-            parse_line("2026-11-24 10:00:00 DEBUG hello", 3),
-            Err(ParseError::UnknownLevel("DEBUG".to_string()))
+            parse_line("2026-11-24 10:00:00 TRACE hello", 3),
+            Err(ParseError::UnknownLevel("TRACE".to_string()))
         );
     }
 

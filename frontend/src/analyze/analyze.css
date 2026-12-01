@@ -297,3 +297,7 @@ body {
   background: var(--info-bg);
   color: var(--info);
 }
+
+.badge.debug {
+  color: var(--muted);
+}
