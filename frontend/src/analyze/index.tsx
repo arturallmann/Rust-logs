@@ -28,7 +28,12 @@ function Analyze() {
         },
       )
       if (!response.ok) {
-        return `Server error (${response.status})`
+        if (response.status === 413) {
+          setError('File is too large (max 10MB)')
+          return
+        }
+        setError(`Server error (${response.status})`)
+        return
       }
       setData(await response.json())
     } catch {
