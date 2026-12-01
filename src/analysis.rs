@@ -45,7 +45,7 @@ pub fn analyze(contents: &str, top: usize) -> Summary {
     for (index, line) in contents.lines().enumerate() {
         summary.total += 1;
 
-        match parse_line(line) {
+        match parse_line(line, index + 1) {
             Ok(entry) => {
                 match entry.level {
                     Level::Error => {

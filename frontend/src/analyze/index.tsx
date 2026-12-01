@@ -7,7 +7,7 @@ type LevelFilter = Level | 'All'
 function Analyze() {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<Summary>()
-  const [showError, setShowError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [top, setTop] = useState('3')
   const [file, setFile] = useState<File>()
   const [level, setLevel] = useState<LevelFilter>('All')
@@ -18,20 +18,21 @@ function Analyze() {
   async function analyzeFile(file: File, top: string) {
     const text = await file.text()
     setLoading(true)
-    setShowError(false)
+    setError(null)
     try {
-      const response = await fetch(`http://localhost:3000/analyze?top=${top}`, {
-        method: 'POST',
-        body: text,
-      })
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/analyze?top=${top}`,
+        {
+          method: 'POST',
+          body: text,
+        },
+      )
       if (!response.ok) {
-        throw new Error("couldn't analyze data")
+        return `Server error (${response.status})`
       }
-      setLoading(false)
-      setShowError(false)
       setData(await response.json())
     } catch {
-      setShowError(true)
+      setError('Could not reach the server')
     } finally {
       setLoading(false)
     }
@@ -66,9 +67,7 @@ function Analyze() {
       </header>
 
       {loading ? <p className="status">Analyzing…</p> : null}
-      {showError ? (
-        <p className="status status-error">Could not reach the server</p>
-      ) : null}
+      {error && <p className="status status-error">{error}</p>}
       {data ? (
         <>
           <section className="stats">
@@ -162,14 +161,16 @@ function Analyze() {
               <table className="entries">
                 <thead>
                   <tr>
+                    <th>Line</th>
                     <th>Time</th>
                     <th>Level</th>
                     <th>Message</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleEntries.map((entry, i) => (
-                    <tr key={i + ' ' + entry.timestamp}>
+                  {visibleEntries.map((entry) => (
+                    <tr key={entry.line_number}>
+                      <td className="time">{entry.line_number}</td>
                       <td className="time">{entry.timestamp}</td>
                       <td>
                         <LevelBadge level={entry.level} />

@@ -1,5 +1,10 @@
 export type Level = 'Info' | 'Warn' | 'Error'
-export type LogEntry = { timestamp: string; level: Level; message: string }
+export type LogEntry = {
+  line_number: number
+  timestamp: string
+  level: Level
+  message: string
+}
 export type BadLine = { line_number: number; reason: string }
 export type ErrorCount = { message: string; count: number }
 

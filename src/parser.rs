@@ -9,6 +9,7 @@ pub enum Level {
 
 #[derive(Debug, PartialEq, Serialize)]
 pub struct LogEntry {
+    pub line_number: usize,
     pub timestamp: String,
     pub level: Level,
     pub message: String,
@@ -38,7 +39,7 @@ fn parse_level(text: &str) -> Result<Level, ParseError> {
     }
 }
 
-pub fn parse_line(line: &str) -> Result<LogEntry, ParseError> {
+pub fn parse_line(line: &str, line_number: usize) -> Result<LogEntry, ParseError> {
     let mut parts = line.splitn(4, " "); // date, time, level, message
     let date = parts.next().ok_or(ParseError::MissingField)?;
     let time = parts.next().ok_or(ParseError::MissingField)?;
@@ -47,6 +48,7 @@ pub fn parse_line(line: &str) -> Result<LogEntry, ParseError> {
     let timestamp = format!("{date} {time}");
 
     Ok(LogEntry {
+        line_number,
         timestamp,
         level: parse_level(level)?,
         message: message.to_string(),
@@ -59,7 +61,7 @@ mod tests {
 
     #[test]
     fn parses_a_valid_line() {
-        let entry = parse_line("2026-11-24 10:00:00 INFO Server started").unwrap();
+        let entry = parse_line("2026-11-24 10:00:00 INFO Server started", 1).unwrap();
         assert_eq!(entry.timestamp, "2026-11-24 10:00:00");
         assert_eq!(entry.level, Level::Info);
         assert_eq!(entry.message, "Server started");
@@ -67,20 +69,20 @@ mod tests {
 
     #[test]
     fn message_keeps_spaces() {
-        let entry = parse_line("2026-11-24 11:00:00 ERROR Database connection failed").unwrap();
+        let entry = parse_line("2026-11-24 11:00:00 ERROR Database connection failed", 2).unwrap();
         assert_eq!(entry.message, "Database connection failed");
     }
 
     #[test]
     fn unknown_level() {
         assert_eq!(
-            parse_line("2026-11-24 10:00:00 DEBUG hello"),
+            parse_line("2026-11-24 10:00:00 DEBUG hello", 3),
             Err(ParseError::UnknownLevel("DEBUG".to_string()))
         );
     }
 
     #[test]
     fn missing_field() {
-        assert_eq!(parse_line(""), Err(ParseError::MissingField))
+        assert_eq!(parse_line("", 4), Err(ParseError::MissingField))
     }
 }

@@ -1,6 +1,6 @@
 use axum::{
     Json, Router,
-    extract::Query,
+    extract::{DefaultBodyLimit, Query},
     http::{HeaderValue, Method},
     routing::{get, post},
 };
@@ -46,11 +46,11 @@ async fn main() {
     let app = Router::new()
         .route("/health", get(health))
         .route("/analyze", post(analyze_logs))
+        .layer(DefaultBodyLimit::max(10 * 1024 * 1024))
         .layer(cors);
 
-    let listener = tokio::net::TcpListener::bind(format!("127.0.0.1:{port}"))
-        .await
-        .expect("port 3000 is free");
-    println!("Listening on http://127.0.0.1:3000");
+    let address = &format!("127.0.0.1:{port}");
+    let listener = tokio::net::TcpListener::bind(address).await.expect(address);
+    println!("Listening on {address}");
     axum::serve(listener, app).await.expect("server runs");
 }
