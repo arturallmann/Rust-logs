@@ -1,28 +1,8 @@
-use axum::{
-    Json, Router,
-    extract::{DefaultBodyLimit, Query},
-    http::{HeaderValue, Method},
-    routing::{get, post},
-};
-use log_analyzer::analysis::{Summary, analyze};
+use axum::Router;
+use axum::http::{HeaderValue, Method};
+use log_analyzer::api::router;
 use tower_http::cors::CorsLayer;
-
-use serde::Deserialize;
-
-#[derive(Deserialize)]
-struct Options {
-    top: Option<usize>,
-}
-
-async fn health() -> &'static str {
-    "ok"
-}
-
-async fn analyze_logs(Query(options): Query<Options>, body: String) -> Json<Summary> {
-    let top = options.top.unwrap_or(3);
-    let summary = analyze(&body, top);
-    Json(summary)
-}
+use tower_http::services::ServeDir;
 
 #[tokio::main]
 async fn main() {
@@ -31,9 +11,8 @@ async fn main() {
         .and_then(|text| text.parse().ok())
         .unwrap_or(3000);
 
-    let allowed_origin: String = std::env::var("ALLOWED_ORIGIN")
-        .ok()
-        .unwrap_or("http://localhost:5173".to_string());
+    let allowed_origin: String =
+        std::env::var("ALLOWED_ORIGIN").unwrap_or("http://localhost:5173".to_string());
 
     let origin: HeaderValue = allowed_origin
         .parse()
@@ -43,10 +22,11 @@ async fn main() {
         .allow_origin(origin)
         .allow_methods([Method::GET, Method::POST]);
 
+    let static_dir: String = std::env::var("STATIC_DIR").unwrap_or("frontend/dist".to_string());
+
     let app = Router::new()
-        .route("/health", get(health))
-        .route("/analyze", post(analyze_logs))
-        .layer(DefaultBodyLimit::max(10 * 1024 * 1024))
+        .nest("/api", router())
+        .fallback_service(ServeDir::new(static_dir))
         .layer(cors);
 
     let address = &format!("127.0.0.1:{port}");

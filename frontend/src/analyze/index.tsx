@@ -21,7 +21,7 @@ function Analyze() {
     setError(null)
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/analyze?top=${top}`,
+        `${import.meta.env.VITE_API_URL}/api/analyze?top=${top}`,
         {
           method: 'POST',
           body: text,
